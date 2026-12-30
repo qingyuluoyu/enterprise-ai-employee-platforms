@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智枢 · 数字员工平台</title>
+<style>
+  :root{
+    --brand:#2563eb; --brand2:#0891b2; --brand-d:#0b1f3a; --accent:#06b6d4;
+    --ink:#0f172a; --sub:#52627a; --muted:#8a99af; --line:#e6edf6; --line2:#d5e1f0;
+    --bg:#f7f9fc; --card:#ffffff; --soft:#eef5ff; --soft2:#e8f8fb;
+    --ok:#0d9f6e; --warn:#d97706; --radius:16px;
+    --sh:0 1px 2px rgba(16,32,64,.04),0 12px 32px rgba(16,32,64,.06);
+    --sh-h:0 20px 50px rgba(37,99,235,.13);
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--ink);
+    font-family:"Inter","PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+    font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;}
+  a{color:inherit;text-decoration:none;}
+  svg{display:block;}
+  .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+  .ic.s{width:16px;height:16px;} .ic.xs{width:14px;height:14px;}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 26px;}
+
+  /* ============ Nav ============ */
+  .nav{position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(255,255,255,.82);
+    backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line);}
+  .nav .inner{max-width:1200px;margin:0 auto;padding:0 26px;height:68px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--brand-d);letter-spacing:-.3px;}
+  .logo .mark{width:36px;height:36px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 5px 14px rgba(37,99,235,.32);}
+  .logo small{display:block;font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:1.6px;line-height:1;margin-top:1px;}
+  .nav-links{display:flex;gap:28px;align-items:center;}
+  .nav-links a{font-size:14px;color:var(--sub);font-weight:600;transition:color .18s;}
+  .nav-links a:hover{color:var(--brand);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;
+    font-family:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:11px 22px;transition:all .2s;white-space:nowrap;}
+  .btn-p{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 6px 18px rgba(37,99,235,.26);}
+  .btn-p:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(37,99,235,.36);}
+  .btn-g{background:var(--soft);color:var(--brand);}
+  .btn-g:hover{background:#dfeaff;}
+  .btn-o{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.32);color:#fff;}
+  .btn-o:hover{background:rgba(255,255,255,.15);}
+  .btn-sm{padding:8px 16px;font-size:13px;border-radius:9px;}
+  .menu-btn{display:none;background:none;border:0;cursor:pointer;color:var(--brand-d);}
+
+  /* ============ Hero ============ */
+  .hero{position:relative;margin-top:68px;overflow:hidden;color:#fff;
+    background:radial-gradient(760px 420px at 84% 6%,rgba(6,182,212,.28),transparent 62%),
+               radial-gradient(620px 380px at 10% 90%,rgba(37,99,235,.35),transparent 65%),
+               linear-gradient(135deg,#07142a 0%,#0e2550 56%,#123a78 100%);
+    padding:74px 0 92px;}
+  .hero:before{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:46px 46px;mask-image:linear-gradient(to bottom,#000,transparent 82%);}
+  .hero .wrap{position:relative;display:grid;grid-template-columns:1.02fr 1.08fr;gap:50px;align-items:center;}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;
+    padding:6px 14px;border-radius:30px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);margin-bottom:22px;}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:#34e0c2;box-shadow:0 0 10px #34e0c2;}
+  .hero h1{font-size:46px;line-height:1.24;font-weight:800;letter-spacing:-1px;margin-bottom:18px;}
+  .hero h1 em{font-style:normal;background:linear-gradient(95deg,#7dd3fc,#67e8f9,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .hero p.lead{font-size:16px;color:#c7daf6;max-width:540px;margin-bottom:28px;line-height:1.8;}
+  .hero-cta{display:flex;gap:13px;flex-wrap:wrap;margin-bottom:30px;}
+  .hero .btn-p{background:#fff;color:var(--brand-d);box-shadow:0 10px 28px rgba(0,0,0,.22);}
+  .hero .btn-p:hover{transform:translateY(-2px);}
+  .hero-trust{display:flex;gap:22px;flex-wrap:wrap;font-size:12.5px;color:#a9c4ec;}
+  .hero-trust span{display:inline-flex;align-items:center;gap:6px;}
+  .hero-trust .ic{color:#5eead4;}
+
+  /* ============ Product Window Mock ============ */
+  .hero-art{position:relative;}
+  .glow{position:absolute;inset:-30px -24px;background:radial-gradient(closest-side,rgba(56,189,248,.32),transparent);
+    filter:blur(30px);z-index:-1;}
+  .appwin{background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 28px 70px rgba(2,10,30,.45),0 0 0 1px rgba(255,255,255,.16);color:var(--ink);}
+  .winbar{height:38px;background:#f4f7fc;border-bottom:1px solid var(--line);display:flex;align-items:center;
+    padding:0 14px;gap:10px;}
+  .winbar .dots{display:flex;gap:6px;}
+  .winbar .dots i{width:9px;height:9px;border-radius:50%;background:#d7e0ec;}
+  .winbar .dots i:first-child{background:#f87171;} .winbar .dots i:nth-child(2){background:#fbbf24;} .winbar .dots i:nth-child(3){background:#34d399;}
+  .winbar .url{flex:1;text-align:center;font-size:11px;color:var(--muted);font-family:var(--mono);}
+  .winbar .badge{font-size:10px;font-weight:700;color:var(--ok);background:#e6f8f0;padding:2px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;}
+  .winbar .badge .ic{width:11px;height:11px;}
+  .appbody{display:grid;grid-template-columns:132px 1fr 152px;min-height:322px;font-size:11.5px;}
+  .app-side{background:#f8fafd;border-right:1px solid var(--line);padding:12px 9px;}
+  .app-side .t{font-size:9.5px;font-weight:800;color:var(--muted);letter-spacing:.8px;padding:0 6px 8px;text-transform:uppercase;}
+  .nav-item{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:8px;color:var(--sub);font-weight:600;margin-bottom:3px;}
+  .nav-item.on{background:var(--soft);color:var(--brand);}
+  .nav-item .ic{width:14px;height:14px;}
+  .emp-mini{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:8px;margin-bottom:3px;color:var(--sub);}
+  .emp-mini.on{background:#eaf1ff;color:var(--brand-d);font-weight:700;}
+  .av{width:22px;height:22px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:800;}
+  .app-main{padding:14px 16px;display:flex;flex-direction:column;background:#fff;}
+  .chat-hd{display:flex;align-items:center;gap:9px;padding-bottom:11px;border-bottom:1px solid var(--line);margin-bottom:12px;}
+  .chat-hd .av{width:28px;height:28px;border-radius:9px;}
+  .chat-hd b{font-size:12.5px;display:block;line-height:1.2;}
+  .chat-hd small{font-size:10px;color:var(--muted);}
+  .chat-hd .status{margin-left:auto;font-size:10px;color:var(--ok);background:#e9f9f2;padding:3px 8px;border-radius:20px;font-weight:700;}
+  .msg{display:flex;gap:8px;margin-bottom:11px;align-items:flex-start;}
+  .msg .av{width:22px;height:22px;border-radius:7px;}
+  .msg .bub{background:#f3f6fb;border-radius:4px 10px 10px 10px;padding:8px 11px;color:#334155;line-height:1.6;max-width:92%;}
+  .msg.u{justify-content:flex-end;} .msg.u .bub{background:var(--brand);color:#fff;border-radius:10px 4px 10px 10px;}
+  .tool-step{display:flex;align-items:center;gap:7px;background:#f7fafc;border:1px solid var(--line);
+    border-radius:8px;padding:6px 9px;margin:0 0 8px 30px;font-size:10.5px;color:var(--sub);}
+  .tool-step .ic{color:var(--brand2);} .tool-step .ok{margin-left:auto;color:var(--ok);font-weight:700;display:inline-flex;align-items:center;gap:3px;}
+  .src-row{display:flex;gap:5px;margin:0 0 10px 30px;flex-wrap:wrap;}
+  .src{font-size:9.5px;color:var(--brand);background:var(--soft);border:1px solid #d7e6ff;padding:2px 7px;border-radius:5px;font-weight:600;}
+  .chat-in{margin-top:auto;border:1px solid var(--line2);border-radius:9px;padding:8px 11px;color:var(--muted);
+    display:flex;align-items:center;justify-content:space-between;font-size:10.5px;}
+  .chat-in .send{width:22px;height:22px;border-radius:6px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;}
+  .app-insp{background:#f9fbfe;border-left:1px solid var(--line);padding:12px 10px;}
+  .app-insp .t{font-size:9.5px;font-weight:800;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px;}
+  .kv{display:flex;justify-content:space-between;font-size:10.5px;padding:5px 0;border-bottom:1px dashed var(--line);color:var(--sub);}
+  .kv b{color:var(--brand-d);font-family:var(--mono);font-size:10px;}
+  .bar-track{height:5px;background:#e6edf7;border-radius:4px;overflow:hidden;margin-top:5px;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:4px;}
+  .flag{margin-top:12px;background:#fff;border:1px solid #fde3b8;border-radius:8px;padding:8px;font-size:10px;color:#92400e;}
+  .flag b{display:flex;align-items:center;gap:5px;color:#b45309;margin-bottom:3px;}
+  .flag .ic{width:12px;height:12px;}
+
+  /* ============ KPI ============ */
+  .kpis{position:relative;margin-top:-40px;z-index:5;}
+  .kpis .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--sh);display:flex;align-items:center;gap:15px;}
+  .kpi .k-ic{width:44px;height:44px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--brand);}
+  .kpi .v{font-size:28px;font-weight:800;color:var(--brand-d);line-height:1.05;letter-spacing:-.5px;}
+  .kpi .v small{font-size:14px;color:var(--brand2);font-weight:700;margin-left:2px;}
+  .kpi .l{font-size:12.5px;color:var(--sub);margin-top:3px;font-weight:600;}
+
+  /* ============ Section common ============ */
+  section{padding:84px 0 0;}
+  .sec-head{max-width:720px;margin:0 auto 42px;text-align:center;}
+  .eyebrow{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:2px;color:var(--brand);
+    background:var(--soft);padding:5px 14px;border-radius:30px;text-transform:uppercase;margin-bottom:14px;}
+  .sec-head h2{font-size:33px;font-weight:800;color:var(--brand-d);margin-bottom:12px;letter-spacing:-.6px;line-height:1.3;}
+  .sec-head p{color:var(--sub);font-size:15.5px;}
+
+  /* ============ Interactive Product Tour ============ */
+  .tour{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);overflow:hidden;}
+  .tour-nav{display:flex;gap:4px;background:#f4f7fc;border-bottom:1px solid var(--line);padding:8px 10px;overflow-x:auto;}
+  .tour-tab{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--sub);
+    font-family:inherit;font-size:13.5px;font-weight:700;padding:10px 16px;border-radius:10px;cursor:pointer;white-space:nowrap;transition:all .18s;}
+  .tour-tab .ic{width:16px;height:16px;}
+  .tour-tab:hover{color:var(--brand);background:#eaf1fc;}
+  .tour-tab.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(16,32,64,.08);}
+  .tour-stage{padding:28px;display:none;}
+  .tour-stage.on{display:block;}
+  .stage-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;}
+  .stage-copy h3{font-size:21px;color:var(--brand-d);margin-bottom:10px;letter-spacing:-.3px;}
+  .stage-copy p{color:var(--sub);font-size:14px;margin-bottom:18px;}
+  .stage-points{list-style:none;display:grid;gap:11px;}
+  .stage-points li{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:#334155;}
+  .stage-points .chk{width:20px;height:20px;border-radius:6px;flex:none;background:var(--soft);color:var(--brand);display:flex;align-items:center;justify-content:center;margin-top:1px;}
+  .stage-points .chk .ic{width:13px;height:13px;}
+  .stage-points b{color:var(--brand-d);}
+  .screen{background:#f8fafd;border:1px solid var(--line2);border-radius:13px;overflow:hidden;box-shadow:0 10px 30px rgba(16,32,64,.07);font-size:11.5px;}
+  .screen-hd{height:32px;background:#f1f5fb;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 12px;gap:7px;}
+  .screen-hd .dots{display:flex;gap:5px;} .screen-hd .dots i{width:7px;height:7px;border-radius:50%;background:#cbd5e1;}
+  .screen-hd .title{font-size:10.5px;font-weight:700;color:var(--sub);margin-left:4px;}
+  .screen-hd .tag{margin-left:auto;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--soft);color:var(--brand);}
+  .screen-bd{padding:16px;}
+  .fld{margin-bottom:13px;}
+  .fld label{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
+  .fld .inp{border:1px solid var(--line2);background:#fff;border-radius:7px;padding:7px 10px;color:var(--ink);font-size:11px;}
+  .fld .inp.ta{min-height:52px;}
+  .sel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;}
+  .opt{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line2);border-radius:7px;padding:6px 8px;font-size:10.5px;color:var(--sub);}
+  .opt.on{border-color:var(--brand);background:var(--soft);color:var(--brand);font-weight:700;}
+  .opt .ic{width:12px;height:12px;}
+  .sqlbox{background:#0d1b34;color:#dbeafe;border-radius:8px;padding:11px 13px;font-family:var(--mono);font-size:10.5px;line-height:1.75;}
+  .sqlbox .k{color:#7dd3fc;} .sqlbox .s{color:#86efac;} .sqlbox .c{color:#64748b;}
+  .chart{background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px;margin-top:12px;}
+  .chart .ct{font-size:10.5px;font-weight:700;color:var(--brand-d);margin-bottom:10px;display:flex;justify-content:space-between;}
+  .chart .ct span{color:var(--ok);font-size:10px;}
+  .bars{display:flex;align-items:flex-end;gap:9px;height:74px;}
+  .bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .bars .b i{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#38bdf8,var(--brand));display:block;}
+  .bars .b small{font-size:9px;color:var(--muted);}
+  .metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+  .metric{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 10px;}
+  .metric .mv{font-size:16px;font-weight:800;color:var(--brand-d);}
+  .metric .ml{font-size:9.5px;color:var(--muted);}
+  .tl{list-style:none;position:relative;padding-left:18px;}
+  .tl:before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:1.5px;background:var(--line2);}
+  .tl li{position:relative;padding-bottom:12px;font-size:10.5px;color:var(--sub);}
+  .tl li:last-child{padding-bottom:0;}
+  .tl li:before{content:"";position:absolute;left:-16px;top:3px;width:9px;height:9px;border-radius:50%;background:var(--brand);border:2px solid #fff;box-shadow:0 0 0 1px var(--brand);}
+  .tl li.warn:before{background:var(--warn);box-shadow:0 0 0 1px var(--warn);}
+  .tl li b{color:var(--brand-d);display:block;font-size:11px;}
+  .approval{background:#fff;border:1px solid #fde3b8;border-radius:9px;padding:11px;margin-bottom:12px;}
+  .approval .ah{display:flex;align-items:center;gap:6px;color:#b45309;font-weight:700;font-size:11px;margin-bottom:5px;}
+  .approval .ah .ic{width:13px;height:13px;}
+  .approval p{font-size:10.5px;color:#78350f;margin-bottom:9px;}
+  .approval .acts{display:flex;gap:7px;}
+  .approval .a1{background:var(--brand);color:#fff;font-size:10px;font-weight:700;padding:4px 12px;border-radius:6px;}
+  .approval .a2{background:#fff;border:1px solid var(--line2);color:var(--sub);font-size:10px;font-weight:700;padding:4px 12px;border-radius:6px;}
+
+  /* ============ Capability cards ============ */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;box-shadow:var(--sh);transition:all .25s;}
+  .card:hover{transform:translateY(-4px);box-shadow:var(--sh-h);border-color:#bfd6ff;}
+  .card .ic-box{width:44px;height:44px;border-radius:12px;margin-bottom:15px;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--brand);}
+  .card .ic-box.t2{background:var(--soft2);color:var(--brand2);}
+  .card h3{font-size:16.5px;font-weight:800;color:var(--brand-d);margin-bottom:7px;}
+  .card p{font-size:13.5px;color:var(--sub);}
+
+  /* ============ Employees interactive ============ */
+  .emp-layout{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;}
+  .emp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  .emp{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px;cursor:pointer;transition:all .2s;text-align:left;font-family:inherit;}
+  .emp:hover{border-color:#bfd6ff;transform:translateY(-2px);box-shadow:var(--sh);}
+  .emp.on{border-color:var(--brand);background:linear-gradient(135deg,#f3f8ff,#fff);box-shadow:0 6px 20px rgba(37,99,235,.12);}
+  .emp-top{display:flex;align-items:center;gap:9px;margin-bottom:7px;}
+  .emp-top .av{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;flex:none;}
+  .emp-top b{font-size:14px;color:var(--brand-d);display:block;line-height:1.2;}
+  .emp-top .role{font-size:10.5px;color:var(--brand);font-weight:700;}
+  .emp p{font-size:12px;color:var(--sub);line-height:1.55;}
+  .demo{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:var(--sh);}
+  .demo-hd{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:#fbfcfe;}
+  .demo-hd .av{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;}
+  .demo-hd b{font-size:14px;color:var(--brand-d);display:block;}
+  .demo-hd small{font-size:11px;color:var(--muted);}
+  .demo-hd .live{margin-left:auto;font-size:10.5px;color:var(--ok);font-weight:700;display:flex;align-items:center;gap:5px;}
+  .demo-hd .live i{width:7px;height:7px;border-radius:50%;background:var(--ok);}
+  .demo-body{padding:18px;min-height:290px;}
+  .dmsg{display:flex;gap:9px;margin-bottom:14px;align-items:flex-start;}
+  .dmsg .av{width:26px;height:26px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;}
+  .dmsg .bub{padding:10px 13px;border-radius:4px 12px 12px 12px;background:#f2f6fc;color:#334155;font-size:12.5px;line-height:1.7;}
+  .dmsg.u{justify-content:flex-end;} .dmsg.u .bub{background:var(--brand);color:#fff;border-radius:12px 4px 12px 12px;}
+  .dtag{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--brand2);background:var(--soft2);padding:2px 8px;border-radius:5px;font-weight:700;margin-bottom:6px;}
+  .dtag .ic{width:11px;height:11px;}
+
+  /* ============ Architecture ============ */
+  .arch{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:var(--sh);}
+  .arch-layer{display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:center;padding:16px 20px;border-radius:12px;margin-bottom:10px;border:1px solid var(--line);}
+  .arch-layer:nth-child(1){background:linear-gradient(90deg,#eef5ff,#f8fbff);border-color:#cfe0ff;}
+  .arch-layer:nth-child(2){background:#f5faff;} .arch-layer:nth-child(3){background:#f7fbfd;} .arch-layer:nth-child(4){background:#f9fbfd;}
+  .arch-layer .name{font-weight:800;color:var(--brand-d);font-size:14.5px;}
+  .arch-layer .name small{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip{font-size:12px;font-weight:600;color:var(--sub);background:#fff;border:1px solid var(--line);padding:5px 12px;border-radius:8px;}
+  .chip.b{color:var(--brand);background:var(--soft);border-color:#d5e4ff;}
+
+  /* ============ Steps ============ */
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;counter-reset:s;}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 18px;box-shadow:var(--sh);position:relative;}
+  .step .n{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:15px;}
+  .step h4{font-size:14.5px;color:var(--brand-d);margin-bottom:6px;}
+  .step p{font-size:12px;color:var(--sub);}
+
+  /* ============ Security ============ */
+  .sec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+  .sec-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;box-shadow:var(--sh);}
+  .sec-card h3{font-size:16px;color:var(--brand-d);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+  .sec-card h3 .ic-box{width:32px;height:32px;border-radius:9px;background:var(--soft);color:var(--brand);display:flex;align-items:center;justify-content:center;}
+  .sec-card h3 .ic-box .ic{width:17px;height:17px;}
+  .sec-card ul{list-style:none;}
+  .sec-card li{font-size:13px;color:var(--sub);padding-left:20px;position:relative;margin:7px 0;}
+  .sec-card li:before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--brand2);}
+
+  /* ============ Deploy ============ */
+  .deploy{display:grid;grid-template-columns:1fr 1.15fr;gap:26px;align-items:start;}
+  .deploy-list{list-style:none;}
+  .deploy-list li{padding:13px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--sub);}
+  .deploy-list li b{color:var(--brand-d);display:block;margin-bottom:2px;}
+  .deploy-list li:last-child{border:0;}
+  .code{background:#0c192f;color:#dbeafe;border-radius:14px;padding:20px 22px;position:relative;font-family:var(--mono);font-size:12.5px;line-height:1.95;overflow-x:auto;box-shadow:var(--sh);}
+  .code .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.12);font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#93c5fd;}
+  .copy{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:11px;padding:3px 10px;border-radius:6px;cursor:pointer;font-family:"Microsoft YaHei",sans-serif;}
+  .copy:hover{background:rgba(255,255,255,.18);}
+  .code .c{color:#64748b;} .code .k{color:#7dd3fc;} .code .s{color:#86efac;}
+
+  /* ============ CTA / Footer ============ */
+  .cta{margin-top:80px;background:radial-gradient(600px 300px at 85% 20%,rgba(6,182,212,.32),transparent 60%),linear-gradient(135deg,#0b1f3a,#123a78);
+    color:#fff;border-radius:22px;padding:54px 46px;text-align:center;position:relative;overflow:hidden;}
+  .cta:after{content:"";position:absolute;right:-60px;bottom:-90px;width:280px;height:280px;border:1px solid rgba(255,255,255,.15);border-radius:50%;}
+  .cta h2{font-size:30px;font-weight:800;margin-bottom:10px;letter-spacing:-.4px;}
+  .cta p{color:#c7daf6;margin-bottom:24px;font-size:15px;}
+  .cta .btn-p{background:#fff;color:var(--brand-d);}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding:30px 0 44px;color:var(--muted);font-size:12.5px;}
+  footer .f-in{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+  footer .f-links{display:flex;gap:20px;}
+  footer a:hover{color:var(--brand);}
+
+  .reveal{opacity:1;transform:none;}
+  .reveal.in{animation:rise .4s ease both;}
+  @keyframes rise{from{opacity:.85;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .totop{position:fixed;right:22px;bottom:22px;width:42px;height:42px;border-radius:12px;background:var(--brand);color:#fff;border:0;cursor:pointer;box-shadow:0 8px 20px rgba(37,99,235,.35);opacity:0;pointer-events:none;transition:all .25s;z-index:40;display:flex;align-items:center;justify-content:center;}
+  .totop.show{opacity:1;pointer-events:auto;} .totop:hover{transform:translateY(-3px);}
+
+  @media(max-width:1020px){
+    .hero .wrap{grid-template-columns:1fr;gap:36px;} .hero-art{max-width:620px;}
+    .stage-grid,.emp-layout{grid-template-columns:1fr;}
+    .cards{grid-template-columns:repeat(2,1fr);}
+    .steps{grid-template-columns:repeat(3,1fr);}
+    .nav-links{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;flex-direction:column;gap:0;padding:8px 26px 16px;border-bottom:1px solid var(--line);}
+    .nav-links.open{display:flex;} .nav-links a{padding:10px 0;}
+    .menu-btn{display:block;}
+  }
+  @media(max-width:640px){
+    .hero h1{font-size:34px;} .cards,.sec-grid,.kpis .grid,.deploy{grid-template-columns:1fr;}
+    .steps{grid-template-columns:repeat(2,1fr);} .emp-grid{grid-template-columns:1fr;}
+    .arch-layer{grid-template-columns:1fr;gap:10px;} .appbody{grid-template-columns:1fr 1fr;}
+    .app-insp{display:none;} .cta{padding:38px 22px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- SVG icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M6 8h12v4a6 6 0 0 1-12 0z"/></symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6a3 3 0 0 1 3 3v6M9 18h6a3 3 0 0 0 3-3v-3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<nav class="nav">
+  <div class="inner">
+    <a class="logo" href="index.html"><span class="mark"><svg class="ic"><use href="#i-grid"/></svg></span><span>智枢<small>DIGITAL EMPLOYEE</small></span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="#tour">功能实景</a>
+      <a href="#capability">核心能力</a>
+      <a href="#employees">数字员工</a>
+      <a href="#arch">技术架构</a>
+      <a href="#security">安全治理</a>
+      <a href="#deploy">部署运维</a>
+    </div>
+    <button class="btn btn-p btn-sm" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">预约演示</button>
+    <button class="menu-btn" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="菜单"><svg class="ic"><use href="#i-list"/></svg></button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="pill"><span class="dot"></span>企业数字员工构建与运行平台</div>
+      <h1>让专业经验，成为<br><em>随时上岗的组织生产力</em></h1>
+      <p class="lead">把岗位知识、业务流程与判断标准沉淀为可配置、可审批、可观测的 AI 数字员工。从售前咨询到数据分析，开箱即用地覆盖核心业务场景。</p>
+      <div class="hero-cta">
+        <a href="#tour" class="btn btn-p">查看功能实景 <svg class="ic s"><use href="#i-arrow"/></svg></a>
+        <a href="#employees" class="btn btn-o">浏览数字员工</a>
+      </div>
+      <div class="hero-trust">
+        <span><svg class="ic s"><use href="#i-check"/></svg>页面化配置，无需编码</span>
+        <span><svg class="ic s"><use href="#i-check"/></svg>高风险动作人工审批</span>
+        <span><svg class="ic s"><use href="#i-check"/></svg>全链路留痕可回放</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="glow"></div>
+      <div class="appwin">
+        <div class="winbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">console / 工作台 / 数据分析专家</span><span class="badge"><svg class="ic"><use href="#i-check"/></svg>运行中</span></div>
+        <div class="appbody">
+          <div class="app-side">
+            <div class="t">数字员工</div>
+            <div class="emp-mini on"><span class="av" style="background:#2563eb">数</span>数据分析专家</div>
+            <div class="emp-mini"><span class="av" style="background:#0891b2">售</span>售前咨询顾问</div>
+            <div class="emp-mini"><span class="av" style="background:#7c3aed">客</span>客户经理</div>
+            <div class="emp-mini"><span class="av" style="background:#059669">人</span>HR 业务伙伴</div>
+            <div class="t" style="margin-top:14px">工作区</div>
+            <div class="nav-item on"><svg class="ic"><use href="#i-chat"/></svg>会话</div>
+            <div class="nav-item"><svg class="ic"><use href="#i-chart"/></svg>报告</div>
+            <div class="nav-item"><svg class="ic"><use href="#i-clock"/></svg>定时任务</div>
+          </div>
+          <div class="app-main">
+            <div class="chat-hd"><span class="av" style="background:#2563eb">数</span><span><b>数据分析专家</b><small>数据库问数 · SQL 归因 · 可视化报告</small></span><span class="status">● 在线</span></div>
+            <div class="msg u"><div class="bub">分析上季度各区域营收变化，找出下滑主要原因并生成报告</div></div>
+            <div class="tool-step"><svg class="ic s"><use href="#i-db"/></svg>查询销售明细表（只读校验通过）<span class="ok"><svg class="ic xs"><use href="#i-check"/></svg>1.2s</span></div>
+            <div class="tool-step"><svg class="ic s"><use href="#i-chart"/></svg>按区域聚合 · 环比归因计算<span class="ok"><svg class="ic xs"><use href="#i-check"/></svg>0.4s</span></div>
+            <div class="msg"><div class="av" style="background:#2563eb">数</div><div class="bub">华东区环比下滑 12.6%，主要来自 A 类渠道订单量下降；建议优先复盘该渠道。已生成可视化看板，可一键下载。</div></div>
+            <div class="src-row"><span class="src">来源：销售明细表</span><span class="src">口径：Q3 财务报表</span></div>
+            <div class="chat-in"><span>继续追问或下发新指令…</span><span class="send"><svg class="ic xs"><use href="#i-send"/></svg></span></div>
+          </div>
+          <div class="app-insp">
+            <div class="t">运行观测</div>
+            <div class="kv"><span>耗时</span><b>2.1 s</b></div>
+            <div class="kv"><span>Token</span><b>1,840</b></div>
+            <div class="kv"><span>工具调用</span><b>2 次</b></div>
+            <div class="kv"><span>数据源</span><b>只读</b></div>
+            <div class="t" style="margin-top:14px">质量</div>
+            <div style="font-size:10px;color:var(--sub);">来源可信度</div>
+            <div class="bar-track"><div class="bar-fill" style="width:96%"></div></div>
+            <div class="flag"><b><svg class="ic"><use href="#i-alert"/></svg>审批节点</b>导出全量客户明细需人工确认后执行</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="kpis"><div class="wrap"><div class="grid">
+  <div class="kpi"><div class="k-ic"><svg class="ic"><use href="#i-users"/></svg></div><div><div class="v">8<small> 位</small></div><div class="l">开箱即用岗位数字员工</div></div></div>
+  <div class="kpi"><div class="k-ic t2" style="background:var(--soft2);color:var(--brand2)"><svg class="ic"><use href="#i-spark"/></svg></div><div><div class="v">26<small> 项</small></div><div class="l">内置标准化技能规程</div></div></div>
+  <div class="kpi"><div class="k-ic"><svg class="ic"><use href="#i-plug"/></svg></div><div><div class="v">10<small>+</small></div><div class="l">原生即时通讯渠道</div></div></div>
+  <div class="kpi"><div class="k-ic t2" style="background:var(--soft2);color:var(--brand2)"><svg class="ic"><use href="#i-db"/></svg></div><div><div class="v">7<small> 类</small></div><div class="l">结构化业务数据资产</div></div></div>
+</div></div></div>
+
+<!-- ============ 功能实景 ============ -->
+<section id="tour"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Product Tour</span><h2>看得见的功能，摸得着的工作流</h2>
+    <p>切换下方标签，直接查看平台四大核心操作界面与背后的运行机制。</p></div>
+  <div class="tour">
+    <div class="tour-nav" id="tourNav">
+      <button class="tour-tab on" data-s="s1"><svg class="ic"><use href="#i-spark"/></svg>岗位装配</button>
+      <button class="tour-tab" data-s="s2"><svg class="ic"><use href="#i-chat"/></svg>对话工作台</button>
+      <button class="tour-tab" data-s="s3"><svg class="ic"><use href="#i-chart"/></svg>数据分析</button>
+      <button class="tour-tab" data-s="s4"><svg class="ic"><use href="#i-shield"/></svg>审批与追踪</button>
+    </div>
+
+    <!-- s1 岗位装配 -->
+    <div class="tour-stage on" id="s1"><div class="stage-grid">
+      <div class="stage-copy"><h3>五层能力，页面化装配</h3>
+        <p>像搭积木一样定义一位数字员工：设定人设与模型，挂载技能、工具、知识库与连接器，保存后即刻生效。</p>
+        <ul class="stage-points">
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>员工目录统一管理</b>：人设、模型、技能、工具、SOP、知识库全可视配置，支持分配与版本恢复。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>技能规程沉淀</b>：以标准规程固化触发条件与执行步骤，关键流程以状态机编排。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>按员工编译生成</b>：运行时依据员工、用户与模型动态装配，能力边界清晰可控。</span></li>
+        </ul>
+      </div>
+      <div class="screen">
+        <div class="screen-hd"><span class="dots"><i></i><i></i><i></i></span><span class="title">新建数字员工 · 能力装配</span><span class="tag">草稿已保存</span></div>
+        <div class="screen-bd">
+          <div class="fld"><label>员工名称与岗位定位</label><div class="inp">售前咨询顾问 · 面向企业客户的专业咨询与应答</div></div>
+          <div class="fld"><label>推理模型</label><div class="inp">企业通用大模型（OpenAI 兼容接口） ▾</div></div>
+          <div class="fld"><label>挂载技能（已选 4 项）</label>
+            <div class="sel-grid">
+              <div class="opt on"><svg class="ic"><use href="#i-check"/></svg>产品知识问答</div>
+              <div class="opt on"><svg class="ic"><use href="#i-check"/></svg>商机线索梳理</div>
+              <div class="opt on"><svg class="ic"><use href="#i-check"/></svg>方案文档生成</div>
+              <div class="opt"><svg class="ic"><use href="#i-plus"/></svg>添加技能…</div>
+            </div>
+          </div>
+          <div class="fld"><label>知识库与连接器</label>
+            <div class="sel-grid">
+              <div class="opt on"><svg class="ic"><use href="#i-book"/></svg>企业产品 FAQ</div>
+              <div class="opt on"><svg class="ic"><use href="#i-plug"/></svg>CRM 连接器</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- s2 对话工作台 -->
+    <div class="tour-stage" id="s2"><div class="stage-grid">
+      <div class="stage-copy"><h3>思考与执行过程，全程透明</h3>
+        <p>回答流式输出，意图规划、工具调用与知识来源实时可见；超长对话自动压缩摘要，长会话不中断。</p>
+        <ul class="stage-points">
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>实时过程展示</b>：每一次检索与工具调用都清晰列出，答案可追溯、可核验。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>来源标注</b>：知识型回答附带出处，避免"凭空作答"。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>跨会话长期记忆</b>：记住客户偏好与业务背景，越用越懂业务。</span></li>
+        </ul>
+      </div>
+      <div class="screen">
+        <div class="screen-hd"><span class="dots"><i></i><i></i><i></i></span><span class="title">会话工作台 · 售前咨询顾问</span><span class="tag">流式输出</span></div>
+        <div class="screen-bd">
+          <div class="msg u" style="margin-bottom:12px;"><div class="bub" style="font-size:11px;">客户问：支持私有化部署吗？和数据安全怎么保障？</div></div>
+          <div class="tool-step"><svg class="ic s"><use href="#i-book"/></svg>检索企业知识库 · 部署与安全白皮书<span class="ok"><svg class="ic xs"><use href="#i-check"/></svg>命中 3 条</span></div>
+          <div class="msg" style="margin-bottom:8px;"><div class="bub" style="font-size:11px;">支持私有化部署，可落于客户自有机房或专有云；提供接口鉴权、操作审计与数据加密存储，满足企业合规要求。</div></div>
+          <div class="src-row" style="margin-left:0;"><span class="src">部署白皮书 · 第 2 章</span><span class="src">安全合规 FAQ</span></div>
+          <div class="chat-in" style="margin-top:6px;"><span>输入追问…</span><span class="send"><svg class="ic xs"><use href="#i-send"/></svg></span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- s3 数据分析 -->
+    <div class="tour-stage" id="s3"><div class="stage-grid">
+      <div class="stage-copy"><h3>从提问到可视化报告，一步到位</h3>
+        <p>独立数据分析工作台，支持数据库、附件表格与知识库多源数据；SQL 采用只读解析与安全校验，结论先行、证据完备。</p>
+        <ul class="stage-points">
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>只读安全查询</b>：AST 级只读校验、表白名单、行数上限与超时保护。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>自动归因与看板</b>：生成可交互 HTML 看板，支持一键下载分发。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>业务本体辅助</b>：概念类型、语义关联与多跳路径支撑深度分析。</span></li>
+        </ul>
+      </div>
+      <div class="screen">
+        <div class="screen-hd"><span class="dots"><i></i><i></i><i></i></span><span class="title">数据分析工作台</span><span class="tag">只读模式</span></div>
+        <div class="screen-bd">
+          <div class="sqlbox"><span class="c">-- 自动校验：只读 SELECT · 白名单通过</span><br><span class="k">SELECT</span> region, <span class="k">SUM</span>(amount) <span class="k">AS</span> rev<br><span class="k">FROM</span> sales_detail <span class="k">WHERE</span> quarter=<span class="s">'Q3'</span><br><span class="k">GROUP BY</span> region <span class="k">ORDER BY</span> rev <span class="k">DESC</span>;</div>
+          <div class="chart"><div class="ct">各区域营收（万元） <span>▲ 同比 +8.4%</span></div>
+            <div class="bars"><div class="b"><i style="height:88%"></i><small>华东</small></div><div class="b"><i style="height:66%"></i><small>华南</small></div><div class="b"><i style="height:54%"></i><small>华北</small></div><div class="b"><i style="height:42%"></i><small>西南</small></div><div class="b"><i style="height:30%"></i><small>西北</small></div></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- s4 审批与追踪 -->
+    <div class="tour-stage" id="s4"><div class="stage-grid">
+      <div class="stage-copy"><h3>该自动的自动，该把关的把关</h3>
+        <p>高风险动作在流程中途自动中断等待人工批准，确认后继续执行；每次运行记录完整的模型与工具调用，支持回放定位。</p>
+        <ul class="stage-points">
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>人工审批（HITL）</b>：中断—审批—自动续跑，兼顾效率与关键环节把控。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>全链路 Trace</b>：输入输出、耗时、Token、工具调用逐条留痕。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>定时与事件触发</b>：cron / webhook 复用记忆、护栏与审批能力。</span></li>
+        </ul>
+      </div>
+      <div class="screen">
+        <div class="screen-hd"><span class="dots"><i></i><i></i><i></i></span><span class="title">审批中心 · 运行追踪</span><span class="tag">待审批 1</span></div>
+        <div class="screen-bd">
+          <div class="approval"><div class="ah"><svg class="ic"><use href="#i-alert"/></svg>高风险操作待确认</div>
+            <p>数据分析专家请求导出全量客户明细（约 12,400 条），请审核是否放行。</p>
+            <div class="acts"><span class="a1">批准执行</span><span class="a2">拒绝</span></div></div>
+          <div class="t" style="font-size:10px;font-weight:800;color:var(--muted);margin-bottom:8px;">RUN TRACE · #r-2026-0831</div>
+          <ul class="tl">
+            <li><b>会话发起</b>用户下发分析指令 · 09:12:04</li>
+            <li><b>只读查询执行</b>命中 2 张白名单表 · 0.9s</li>
+            <li class="warn"><b>审批中断</b>导出动作等待人工确认 · 09:12:09</li>
+            <li><b>审批通过 · 自动续跑</b>生成报告并归档 · 09:12:31</li>
+          </ul>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</div></section>
+
+<!-- ============ 核心能力 ============ -->
+<section id="capability"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Core Capabilities</span><h2>全栈能力，一站构建</h2>
+    <p>覆盖构建、运行、知识、集成、治理与触达的完整能力矩阵。</p></div>
+  <div class="cards">
+    <div class="card reveal"><div class="ic-box"><svg class="ic"><use href="#i-spark"/></svg></div><h3>岗位构建与 SOP</h3><p>人设、模型、技能、工具、知识库、SOP 与连接器页面化配置；关键业务流程以状态机固化，含人工审批节点。</p></div>
+    <div class="card reveal"><div class="ic-box t2"><svg class="ic"><use href="#i-db"/></svg></div><h3>数据分析工作台</h3><p>数据库、附件表格、知识库多源接入；SQL 只读解析、表白名单、行数上限与超时保护，报告可下载。</p></div>
+    <div class="card reveal"><div class="ic-box"><svg class="ic"><use href="#i-book"/></svg></div><h3>企业知识与业务本体</h3><p>融合 FAQ、Wiki 与多源知识库，构建类型化概念与语义关联，支持来源溯源、多跳检索与检索调试。</p></div>
+    <div class="card reveal"><div class="ic-box t2"><svg class="ic"><use href="#i-plug"/></svg></div><h3>MCP 双向生态</h3><p>出站接入业务系统、新闻与浏览器自动化；入站网关供第三方客户端在授权范围内调用数字员工。</p></div>
+    <div class="card reveal"><div class="ic-box"><svg class="ic"><use href="#i-shield"/></svg></div><h3>审批与全链路观测</h3><p>高风险动作人工审批后自动续跑；每次运行完整记录工具调用、耗时与 token，支持回放定位。</p></div>
+    <div class="card reveal"><div class="ic-box t2"><svg class="ic"><use href="#i-chat"/></svg></div><h3>全渠道触达</h3><p>Web 工作台之外，原生支持飞书、钉钉、企业微信、微信、QQ 等主流 IM，并提供桌面工作区。</p></div>
+  </div>
+</div></section>
+
+<!-- ============ 数字员工（可交互演示） ============ -->
+<section id="employees"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Digital Workforce</span><h2>内置岗位数字员工，点击体验对话</h2>
+    <p>覆盖核心业务职能的开箱即用岗位模板，点击左侧任一位，查看它的真实工作场景。</p></div>
+  <div class="emp-layout">
+    <div class="emp-grid" id="empGrid">
+      <button class="emp on" data-e="0"><div class="emp-top"><span class="av" style="background:#0891b2">售</span><span><b>售前咨询顾问</b><span class="role">售前服务</span></span></div><p>基于企业知识库提供专业咨询与应答，快速响应客户问题。</p></button>
+      <button class="emp" data-e="1"><div class="emp-top"><span class="av" style="background:#2563eb">数</span><span><b>数据分析专家</b><span class="role">数据分析</span></span></div><p>数据库问数、SQL 归因与可视化报告生成，结论先行。</p></button>
+      <button class="emp" data-e="2"><div class="emp-top"><span class="av" style="background:#7c3aed">客</span><span><b>客户经理</b><span class="role">客户经营</span></span></div><p>方案文档、拜访纪要、客户 360 与续约商机扫描。</p></button>
+      <button class="emp" data-e="3"><div class="emp-top"><span class="av" style="background:#059669">人</span><span><b>HR 业务伙伴</b><span class="role">人力资源</span></span></div><p>人事政策咨询、员工服务与知识维护，提升服务效率。</p></button>
+      <button class="emp" data-e="4"><div class="emp-top"><span class="av" style="background:#d97706">经</span><span><b>经营分析顾问</b><span class="role">经营决策</span></span></div><p>经营全景、归因分析与决策支持，辅助管理层研判。</p></button>
+      <button class="emp" data-e="5"><div class="emp-top"><span class="av" style="background:#dc2626">运</span><span><b>运营分析专家</b><span class="role">运营保障</span></span></div><p>故障影响分析、指标监控与 SOP 路由执行。</p></button>
+      <button class="emp" data-e="6"><div class="emp-top"><span class="av" style="background:#0284c7">市</span><span><b>市场情报分析师</b><span class="role">市场情报</span></span></div><p>市场简报、竞品深挖与预警分级，追踪行业动态。</p></button>
+      <button class="emp" data-e="7"><div class="emp-top"><span class="av" style="background:#4f46e5">保</span><span><b>保险经营分析师</b><span class="role">行业分析</span></span></div><p>保费收入、赔付率、续保率与渠道贡献分析。</p></button>
+    </div>
+    <div class="demo">
+      <div class="demo-hd"><span class="av" id="dAv" style="background:#0891b2">售</span><span><b id="dName">售前咨询顾问</b><small id="dRole">售前服务 · 示例对话</small></span><span class="live"><i></i>实时演示</span></div>
+      <div class="demo-body" id="dBody"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ 架构 ============ -->
+<section id="arch"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Architecture</span><h2>清晰分层的现代化技术架构</h2>
+    <p>基于成熟开源框架构建，模块解耦、易于集成，支持平滑演进。</p></div>
+  <div class="arch reveal">
+    <div class="arch-layer"><div class="name">交互接入层<small>多渠道统一入口</small></div><div class="chips"><span class="chip b">Web 工作台</span><span class="chip">桌面工作区</span><span class="chip">原生 IM</span><span class="chip">MCP 入站网关</span><span class="chip">Webhook</span></div></div>
+    <div class="arch-layer"><div class="name">Agent 运行时<small>编译装配与执行</small></div><div class="chips"><span class="chip b">deepagents / LangGraph</span><span class="chip">状态机工作流</span><span class="chip">长期记忆 Store</span><span class="chip">对话 Checkpoint</span><span class="chip">自动压缩</span></div></div>
+    <div class="arch-layer"><div class="name">能力资源层<small>五层能力模型</small></div><div class="chips"><span class="chip b">Employee 目录</span><span class="chip">Skill 规程</span><span class="chip">Connector</span><span class="chip">原子工具</span><span class="chip">知识本体</span></div></div>
+    <div class="arch-layer"><div class="name">基础设施层<small>数据与执行底座</small></div><div class="chips"><span class="chip b">PostgreSQL</span><span class="chip">FastAPI</span><span class="chip">Vue 3</span><span class="chip">OpenAI 兼容模型</span><span class="chip">容器沙箱</span></div></div>
+  </div>
+</div></section>
+
+<!-- ============ 流程 ============ -->
+<section id="workflow"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">How It Works</span><h2>五步完成岗位上线</h2>
+    <p>从定义到持续运营，形成标准化、可复制的数字员工交付路径。</p></div>
+  <div class="steps">
+    <div class="step reveal"><div class="n">1</div><h4>创建数字员工</h4><p>设定人设、模型、岗位边界与访问范围。</p></div>
+    <div class="step reveal"><div class="n">2</div><h4>装配员工能力</h4><p>选择技能、工具、知识库与连接器。</p></div>
+    <div class="step reveal"><div class="n">3</div><h4>发起业务会话</h4><p>选择员工并下发工作指令。</p></div>
+    <div class="step reveal"><div class="n">4</div><h4>执行与观测</h4><p>实时查看规划、工具调用与流式回答。</p></div>
+    <div class="step reveal"><div class="n">5</div><h4>必要时介入</h4><p>审批节点人工确认，流程自动继续。</p></div>
+  </div>
+</div></section>
+
+<!-- ============ 安全 ============ -->
+<section id="security"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Security & Governance</span><h2>内建企业级安全治理</h2>
+    <p>身份、权限、执行、数据多维防护，为业务上线提供可靠保障。</p></div>
+  <div class="sec-grid">
+    <div class="sec-card reveal"><h3><span class="ic-box"><svg class="ic"><use href="#i-lock"/></svg></span>身份与访问控制</h3><ul>
+      <li>全接口 Bearer Token 鉴权，匿名请求统一拦截</li>
+      <li>登录失败限流与强密码策略</li>
+      <li>支持单点登录（SSO）与组织、角色、员工分级授权</li>
+      <li>管理员默认密码首次登录强制修改</li>
+    </ul></div>
+    <div class="sec-card reveal"><h3><span class="ic-box"><svg class="ic"><use href="#i-shield"/></svg></span>执行护栏与审批</h3><ul>
+      <li>高风险动作人工审批，超时自动终止</li>
+      <li>工具授权白名单与内置文件/命令工具策略裁剪</li>
+      <li>数据分析 SQL 只读解析，拒绝写入与危险函数</li>
+      <li>敏感内容过滤与输出消毒</li>
+    </ul></div>
+    <div class="sec-card reveal"><h3><span class="ic-box"><svg class="ic"><use href="#i-list"/></svg></span>审计与可追溯</h3><ul>
+      <li>管理操作与运行过程全量审计留痕</li>
+      <li>每次运行的模型与工具输入输出完整记录</li>
+      <li>知识回答标注来源，支持核验与回放</li>
+      <li>Webhook 签名校验与幂等去重</li>
+    </ul></div>
+    <div class="sec-card reveal"><h3><span class="ic-box"><svg class="ic"><use href="#i-cpu"/></svg></span>数据与密钥保护</h3><ul>
+      <li>密钥集中配置管理，不进入代码仓库</li>
+      <li>模型密钥仅用于出站请求，不暴露给对话</li>
+      <li>渠道凭据加密存储</li>
+      <li>可选容器沙箱隔离执行环境</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<!-- ============ 部署 ============ -->
+<section id="deploy"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Deployment</span><h2>轻量部署，快速交付</h2>
+    <p>单进程即可承载全功能，容器化一键编排，健康检查与数据备份开箱齐备。</p></div>
+  <div class="deploy reveal">
+    <ul class="deploy-list">
+      <li><b>一键容器化启动</b>通过编排文件同时拉起数据库与应用服务，首次启动自动建库建表，内置前端静态资源。</li>
+      <li><b>灵活模型接入</b>兼容主流 OpenAI 协议模型接口与私有化部署，应用本身无需 GPU，硬件随模型方案灵活配置。</li>
+      <li><b>健康检查与备份</b>提供存活/就绪探针与数据库备份脚本，支撑日常运维与数据保护。</li>
+      <li><b>持续集成质量保障</b>自动化测试与前端构建形成完整 CI 流水线，保障每次交付质量。</li>
+    </ul>
+    <div class="code">
+      <div class="hd"><span>快速启动 · docker compose</span><button class="copy" onclick="cp(this)">复制</button></div>
+      <span class="c"># 配置模型与密钥</span><br>
+      cp .env.example .env<br><br>
+      <span class="c"># 一键启动数据库与应用</span><br>
+      <span class="k">docker compose</span> up -d --build<br><br>
+      <span class="c"># 健康检查</span><br>
+      curl http://localhost:8787/health<br>
+      <span class="s">{"status":"ok"}</span><br><br>
+      <span class="c"># 打开管理台</span><br>
+      <span class="k">http://localhost:8787</span>
+    </div>
+  </div>
+</div></section>
+
+<div class="wrap"><div class="cta" id="cta"><div class="reveal">
+  <h2>让每一位员工，都有专属的 AI 搭档</h2>
+  <p>从单一岗位试点到全组织推广，智枢助你构建可持续进化的数字员工队伍。</p>
+  <a href="index.html" class="btn btn-p">← 返回产品总览</a>
+</div></div></div>
+
+<footer><div class="wrap f-in">
+  <div>© 智枢 · 数字员工平台　|　企业岗位智能解决方案</div>
+  <div class="f-links"><a href="index.html">产品总览</a><a href="yunjian.html">云舰 · 企业级 AI 员工平台</a></div>
+</div></footer>
+
+<button class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="返回顶部"><svg class="ic"><use href="#i-arrow"/></svg></button>
+
+<script>
+  // 功能实景切换
+  document.querySelectorAll('#tourNav .tour-tab').forEach(function(t){
+    t.addEventListener('click',function(){
+      document.querySelectorAll('#tourNav .tour-tab').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('.tour-stage').forEach(function(x){x.classList.remove('on');});
+      t.classList.add('on');
+      document.getElementById(t.dataset.s).classList.add('on');
+    });
+  });
+
+  // 数字员工对话演示
+  var DEMOS=[
+    {a:'售',c:'#0891b2',n:'售前咨询顾问',r:'售前服务',u:'企业客户想了解私有化部署与数据安全方案',tag:'检索知识库 · 命中 3 条',a1:'支持私有化部署，可落于客户自有机房或专有云；提供接口鉴权、操作审计与数据加密存储，并配套等保合规材料。需要我整理一份部署与安全说明文档吗？'},
+    {a:'数',c:'#2563eb',n:'数据分析专家',r:'数据分析',u:'分析上季度各区域营收变化并找出下滑原因',tag:'只读 SQL · 销售明细表',a1:'华东区环比下滑 12.6%，主要来自 A 类渠道订单量下降；其余区域保持增长。已生成可视化看板，建议优先复盘该渠道的履约与报价策略。'},
+    {a:'客',c:'#7c3aed',n:'客户经理',r:'客户经营',u:'整理本周重点客户的拜访纪要与续约商机',tag:'CRM 连接器 · 客户 360',a1:'本周共 6 家重点客户跟进，其中 2 家进入续约窗口：A 公司方案已确认，预计本月签约；B 公司需补充交付案例。已生成拜访纪要与商机清单。'},
+    {a:'人',c:'#059669',n:'HR 业务伙伴',r:'人力资源',u:'员工咨询年假折算规则与报销流程',tag:'人事政策库 · 精准匹配',a1:'未休年假按日工资 300% 折算，于离职结算时发放；报销需在费用发生后 30 日内提交并附发票。需要我把完整制度条目发给你吗？'},
+    {a:'经',c:'#d97706',n:'经营分析顾问',r:'经营决策',u:'给管理层做一份本月经营全景与风险提示',tag:'多源数据 · 归因分析',a1:'本月营收达成率 104%，毛利率环比提升 1.8pt；需关注应收账款周转天数上升与华北区交付人力偏紧两项风险，建议提前排期。'},
+    {a:'运',c:'#dc2626',n:'运营分析专家',r:'运营保障',u:'评估一次服务告警的影响范围并给出处置建议',tag:'SOP 路由 · 影响面分析',a1:'本次告警影响华东区约 3.2% 请求，已按 SOP 自动切换备用节点；建议核查上游连接池配置，并同步受影响客户。'},
+    {a:'市',c:'#0284c7',n:'市场情报分析师',r:'市场情报',u:'汇总本周行业动态与主要竞品变化',tag:'外部信源 · 预警分级',a1:'本周行业政策 3 项、竞品发布 2 项；其中竞品 B 下调入门版定价，建议评估我方套餐竞争力。已生成市场简报并标注高优先级事项。'},
+    {a:'保',c:'#4f46e5',n:'保险经营分析师',r:'行业分析',u:'分析各渠道保费贡献与赔付率异常',tag:'业务本体 · 渠道维度',a1:'银保渠道保费占比 41%、赔付率 62% 处于合理区间；经代渠道赔付率环比上升 5.3pt，集中在某险种，建议核查核保规则与渠道结构。'}
+  ];
+  function render(i){
+    var d=DEMOS[i];
+    document.getElementById('dAv').textContent=d.a;
+    document.getElementById('dAv').style.background=d.c;
+    document.getElementById('dName').textContent=d.n;
+    document.getElementById('dRole').textContent=d.r+' · 示例对话';
+    document.getElementById('dBody').innerHTML=
+      '<div class="dmsg u"><div class="bub">'+d.u+'</div></div>'+
+      '<div class="dtag"><svg class="ic"><use href="#i-check"/></svg>'+d.tag+'</div>'+
+      '<div class="dmsg"><div class="av" style="background:'+d.c+'">'+d.a+'</div><div class="bub">'+d.a1+'</div></div>';
+  }
+  document.querySelectorAll('#empGrid .emp').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('#empGrid .emp').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); render(parseInt(b.dataset.e));
+    });
+  });
+  render(0);
+
+  function cp(b){
+    var txt=b.parentElement.parentElement.innerText.replace(b.innerText,'').trim();
+    navigator.clipboard&&navigator.clipboard.writeText(txt);
+    b.innerText='已复制';setTimeout(function(){b.innerText='复制';},1500);
+  }
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+  window.addEventListener('scroll',function(){document.getElementById('totop').classList.toggle('show',window.scrollY>500);});
+</script>
+</body>
+</html>

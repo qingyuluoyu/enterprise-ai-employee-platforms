@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云舰 · 企业级 AI 员工平台</title>
+<style>
+  :root{
+    --brand:#6d28d9; --brand2:#9333ea; --accent:#c084fc; --brand-d:#1e1340;
+    --ink:#141126; --sub:#5b5775; --muted:#8b86a3; --line:#eae6f5; --line2:#d8d1ec;
+    --bg:#f8f7fc; --card:#ffffff; --soft:#f3edff; --soft2:#fae8ff;
+    --ok:#0d9f6e; --warn:#d97706; --deny:#dc2626; --radius:16px;
+    --sh:0 1px 2px rgba(30,19,64,.04),0 12px 32px rgba(30,19,64,.06);
+    --sh-h:0 20px 50px rgba(109,40,217,.14);
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--ink);
+    font-family:"Inter","PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+    font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;}
+  a{color:inherit;text-decoration:none;}
+  svg{display:block;}
+  .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+  .ic.s{width:16px;height:16px;} .ic.xs{width:14px;height:14px;}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 26px;}
+
+  /* Nav */
+  .nav{position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line);}
+  .nav .inner{max-width:1200px;margin:0 auto;padding:0 26px;height:68px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--brand-d);letter-spacing:-.3px;}
+  .logo .mark{width:36px;height:36px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 5px 14px rgba(109,40,217,.32);}
+  .logo small{display:block;font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:1.6px;line-height:1;margin-top:1px;}
+  .nav-links{display:flex;gap:26px;align-items:center;}
+  .nav-links a{font-size:14px;color:var(--sub);font-weight:600;transition:color .18s;}
+  .nav-links a:hover{color:var(--brand);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:11px 22px;transition:all .2s;white-space:nowrap;}
+  .btn-p{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 6px 18px rgba(109,40,217,.26);}
+  .btn-p:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(109,40,217,.36);}
+  .btn-o{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.32);color:#fff;}
+  .btn-o:hover{background:rgba(255,255,255,.15);}
+  .btn-sm{padding:8px 16px;font-size:13px;border-radius:9px;}
+  .menu-btn{display:none;background:none;border:0;cursor:pointer;color:var(--brand-d);}
+
+  /* Hero */
+  .hero{position:relative;margin-top:68px;overflow:hidden;color:#fff;
+    background:radial-gradient(760px 420px at 84% 6%,rgba(192,132,252,.28),transparent 62%),
+               radial-gradient(620px 380px at 10% 90%,rgba(109,40,217,.4),transparent 65%),
+               linear-gradient(135deg,#140b2e 0%,#2b135e 56%,#4c1d95 100%);
+    padding:74px 0 92px;}
+  .hero:before{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:46px 46px;mask-image:linear-gradient(to bottom,#000,transparent 82%);}
+  .hero .wrap{position:relative;display:grid;grid-template-columns:1.02fr 1.08fr;gap:50px;align-items:center;}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;padding:6px 14px;border-radius:30px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);margin-bottom:22px;}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:#e879f9;box-shadow:0 0 10px #e879f9;}
+  .hero h1{font-size:46px;line-height:1.24;font-weight:800;letter-spacing:-1px;margin-bottom:18px;}
+  .hero h1 em{font-style:normal;background:linear-gradient(95deg,#e9d5ff,#f0abfc,#fbcfe8);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .hero p.lead{font-size:16px;color:#ddd0f7;max-width:540px;margin-bottom:28px;line-height:1.8;}
+  .hero-cta{display:flex;gap:13px;flex-wrap:wrap;margin-bottom:30px;}
+  .hero .btn-p{background:#fff;color:var(--brand-d);box-shadow:0 10px 28px rgba(0,0,0,.22);}
+  .hero .btn-p:hover{transform:translateY(-2px);}
+  .hero-trust{display:flex;gap:22px;flex-wrap:wrap;font-size:12.5px;color:#c4b3e8;}
+  .hero-trust span{display:inline-flex;align-items:center;gap:6px;}
+  .hero-trust .ic{color:#f0abfc;}
+
+  /* Product Window Mock */
+  .hero-art{position:relative;}
+  .glow{position:absolute;inset:-30px -24px;background:radial-gradient(closest-side,rgba(192,132,252,.34),transparent);filter:blur(30px);z-index:-1;}
+  .appwin{background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 28px 70px rgba(12,5,32,.5),0 0 0 1px rgba(255,255,255,.16);color:var(--ink);}
+  .winbar{height:38px;background:#f6f3fc;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 14px;gap:10px;}
+  .winbar .dots{display:flex;gap:6px;} .winbar .dots i{width:9px;height:9px;border-radius:50%;background:#d7d0ec;}
+  .winbar .dots i:first-child{background:#f87171;} .winbar .dots i:nth-child(2){background:#fbbf24;} .winbar .dots i:nth-child(3){background:#34d399;}
+  .winbar .url{flex:1;text-align:center;font-size:11px;color:var(--muted);font-family:var(--mono);}
+  .winbar .badge{font-size:10px;font-weight:700;color:var(--ok);background:#e6f8f0;padding:2px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;}
+  .winbar .badge .ic{width:11px;height:11px;}
+  .appbody{display:grid;grid-template-columns:136px 1fr;min-height:322px;font-size:11.5px;}
+  .app-side{background:#faf8fe;border-right:1px solid var(--line);padding:12px 9px;}
+  .app-side .t{font-size:9.5px;font-weight:800;color:var(--muted);letter-spacing:.8px;padding:0 6px 8px;text-transform:uppercase;}
+  .nav-item{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:8px;color:var(--sub);font-weight:600;margin-bottom:3px;}
+  .nav-item.on{background:var(--soft);color:var(--brand);}
+  .nav-item .ic{width:14px;height:14px;}
+  .side-count{margin-left:auto;font-size:9px;background:#eee8fb;color:var(--brand);padding:1px 5px;border-radius:5px;font-weight:700;}
+  .app-main{padding:15px 17px;background:#fff;}
+  .pipe-hd{display:flex;align-items:center;justify-content:space-between;padding-bottom:11px;border-bottom:1px solid var(--line);margin-bottom:14px;}
+  .pipe-hd b{font-size:12.5px;color:var(--brand-d);display:block;}
+  .pipe-hd small{font-size:10px;color:var(--muted);}
+  .pipe-hd .ver{font-size:10px;font-family:var(--mono);color:var(--brand);background:var(--soft);padding:3px 8px;border-radius:6px;font-weight:700;}
+  .stage{display:flex;align-items:center;gap:10px;background:#faf8fe;border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:8px;}
+  .stage .s-ic{width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--brand);}
+  .stage .s-ic .ic{width:14px;height:14px;}
+  .stage b{font-size:11px;color:var(--brand-d);display:block;}
+  .stage small{font-size:9.5px;color:var(--muted);}
+  .stage .state{margin-left:auto;font-size:9.5px;font-weight:700;color:var(--ok);display:inline-flex;align-items:center;gap:3px;}
+  .stage .state .ic{width:11px;height:11px;}
+  .stage.run{border-color:#c4b5fd;background:#f6f0ff;}
+  .stage.run .state{color:var(--brand);}
+  .pipe-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line2);font-size:10px;color:var(--sub);}
+  .pipe-foot .pill2{background:var(--soft);color:var(--brand);font-weight:700;padding:3px 9px;border-radius:6px;}
+
+  /* KPI */
+  .kpis{position:relative;margin-top:-40px;z-index:5;}
+  .kpis .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--sh);display:flex;align-items:center;gap:15px;}
+  .kpi .k-ic{width:44px;height:44px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--brand);}
+  .kpi .k-ic.t2{background:var(--soft2);color:var(--brand2);}
+  .kpi .v{font-size:26px;font-weight:800;color:var(--brand-d);line-height:1.05;letter-spacing:-.5px;}
+  .kpi .v small{font-size:13px;color:var(--brand2);font-weight:700;margin-left:2px;}
+  .kpi .l{font-size:12.5px;color:var(--sub);margin-top:3px;font-weight:600;}
+
+  /* Section */
+  section{padding:84px 0 0;}
+  .sec-head{max-width:720px;margin:0 auto 42px;text-align:center;}
+  .eyebrow{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:2px;color:var(--brand);background:var(--soft);padding:5px 14px;border-radius:30px;text-transform:uppercase;margin-bottom:14px;}
+  .sec-head h2{font-size:33px;font-weight:800;color:var(--brand-d);margin-bottom:12px;letter-spacing:-.6px;line-height:1.3;}
+  .sec-head p{color:var(--sub);font-size:15.5px;}
+
+  /* Product Tour */
+  .tour{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);overflow:hidden;}
+  .tour-nav{display:flex;gap:4px;background:#f6f3fc;border-bottom:1px solid var(--line);padding:8px 10px;overflow-x:auto;}
+  .tour-tab{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--sub);font-family:inherit;font-size:13.5px;font-weight:700;padding:10px 16px;border-radius:10px;cursor:pointer;white-space:nowrap;transition:all .18s;}
+  .tour-tab .ic{width:16px;height:16px;}
+  .tour-tab:hover{color:var(--brand);background:#efe8fc;}
+  .tour-tab.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(30,19,64,.08);}
+  .tour-stage{padding:28px;display:none;}
+  .tour-stage.on{display:block;}
+  .stage-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;}
+  .stage-copy h3{font-size:21px;color:var(--brand-d);margin-bottom:10px;letter-spacing:-.3px;}
+  .stage-copy p{color:var(--sub);font-size:14px;margin-bottom:18px;}
+  .stage-points{list-style:none;display:grid;gap:11px;}
+  .stage-points li{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:#3f3a57;}
+  .stage-points .chk{width:20px;height:20px;border-radius:6px;flex:none;background:var(--soft);color:var(--brand);display:flex;align-items:center;justify-content:center;margin-top:1px;}
+  .stage-points .chk .ic{width:13px;height:13px;}
+  .stage-points b{color:var(--brand-d);}
+  .screen{background:#faf8fe;border:1px solid var(--line2);border-radius:13px;overflow:hidden;box-shadow:0 10px 30px rgba(30,19,64,.07);font-size:11.5px;}
+  .screen-hd{height:32px;background:#f2edfb;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 12px;gap:7px;}
+  .screen-hd .dots{display:flex;gap:5px;} .screen-hd .dots i{width:7px;height:7px;border-radius:50%;background:#cbbfe6;}
+  .screen-hd .title{font-size:10.5px;font-weight:700;color:var(--sub);margin-left:4px;}
+  .screen-hd .tag{margin-left:auto;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--soft);color:var(--brand);}
+  .screen-bd{padding:15px;}
+  .tree{list-style:none;font-size:11px;}
+  .tree li{padding:6px 8px;border:1px solid var(--line);background:#fff;border-radius:7px;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+  .tree li.lv2{margin-left:18px;}
+  .tree .t-ic{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--brand);flex:none;}
+  .tree .t-ic .ic{width:12px;height:12px;}
+  .tree b{color:var(--brand-d);}
+  .tree .meta{margin-left:auto;font-size:9.5px;color:var(--muted);font-family:var(--mono);}
+  .tree .st{font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;background:#e6f8f0;color:var(--ok);}
+  .tree .st.run{background:var(--soft);color:var(--brand);}
+  .logbox{background:#170f2e;color:#e9defc;border-radius:8px;padding:11px 13px;font-family:var(--mono);font-size:10px;line-height:1.75;}
+  .logbox .ok{color:#6ee7b7;} .logbox .k{color:#c4b5fd;} .logbox .m{color:#94a3b8;}
+  .dec{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:7px;}
+  .dec .ic{width:15px;height:15px;}
+  .dec.allow .ic{color:var(--ok);} .dec.deny .ic{color:var(--deny);} .dec.ask .ic{color:var(--warn);}
+  .dec code{font-family:var(--mono);font-size:10px;color:var(--brand-d);background:var(--soft);padding:1px 5px;border-radius:4px;}
+  .dec .res{margin-left:auto;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:5px;}
+  .dec.allow .res{background:#e6f8f0;color:var(--ok);} .dec.deny .res{background:#fee2e2;color:var(--deny);} .dec.ask .res{background:#fef3c7;color:var(--warn);}
+  .deliver{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .dcards{background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px;}
+  .dcards .dh{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--brand-d);font-size:11px;margin-bottom:6px;}
+  .dcards .dh .ic{width:14px;height:14px;color:var(--brand);}
+  .dcards p{font-size:10px;color:var(--sub);}
+  .mini-tl{list-style:none;padding-left:14px;position:relative;}
+  .mini-tl:before{content:"";position:absolute;left:4px;top:3px;bottom:3px;width:1.5px;background:var(--line2);}
+  .mini-tl li{position:relative;font-size:10px;color:var(--sub);padding-bottom:7px;}
+  .mini-tl li:before{content:"";position:absolute;left:-13px;top:3px;width:7px;height:7px;border-radius:50%;background:var(--brand);border:2px solid #fff;box-shadow:0 0 0 1px var(--brand);}
+  .mini-tl li b{color:var(--brand-d);display:block;}
+
+  /* Cards */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;box-shadow:var(--sh);transition:all .25s;}
+  .card:hover{transform:translateY(-4px);box-shadow:var(--sh-h);border-color:#d3bdf7;}
+  .card .ic-box{width:44px;height:44px;border-radius:12px;margin-bottom:15px;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--brand);}
+  .card .ic-box.t2{background:var(--soft2);color:var(--brand2);}
+  .card h3{font-size:16.5px;font-weight:800;color:var(--brand-d);margin-bottom:7px;}
+  .card p{font-size:13.5px;color:var(--sub);}
+
+  /* Harness steps */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s;}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 20px;box-shadow:var(--sh);position:relative;}
+  .step .n{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:13px;font-size:15px;}
+  .step h4{font-size:15px;color:var(--brand-d);margin-bottom:6px;}
+  .step p{font-size:12.5px;color:var(--sub);}
+
+  /* Components */
+  .comp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .comp{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:var(--sh);transition:all .22s;}
+  .comp:hover{transform:translateY(-3px);box-shadow:var(--sh-h);}
+  .comp .tag{display:inline-block;font-size:10.5px;font-weight:800;color:var(--brand);background:var(--soft);padding:3px 10px;border-radius:20px;margin-bottom:10px;}
+  .comp h4{font-size:16px;color:var(--brand-d);margin-bottom:7px;}
+  .comp .stack{font-family:var(--mono);font-size:11px;color:var(--brand2);font-weight:700;margin-bottom:9px;}
+  .comp p{font-size:12.5px;color:var(--sub);}
+
+  /* Security chain */
+  .chain{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--sh);margin-bottom:20px;}
+  .chain h3{font-size:16px;color:var(--brand-d);margin-bottom:18px;display:flex;align-items:center;gap:9px;}
+  .chain h3 .ic-box{width:30px;height:30px;border-radius:8px;background:var(--soft);color:var(--brand);display:flex;align-items:center;justify-content:center;}
+  .chain h3 .ic-box .ic{width:16px;height:16px;}
+  .chain-flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;}
+  .cnode{flex:1;min-width:130px;background:#faf8fe;border:1px solid var(--line2);border-radius:11px;padding:13px 12px;position:relative;}
+  .cnode .cn-ic{width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--brand);display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
+  .cnode .cn-ic .ic{width:15px;height:15px;}
+  .cnode b{font-size:12.5px;color:var(--brand-d);display:block;margin-bottom:3px;}
+  .cnode small{font-size:10.5px;color:var(--sub);line-height:1.5;}
+  .c-arrow{display:flex;align-items:center;color:var(--brand2);}
+  .c-arrow .ic{width:16px;height:16px;}
+  .sec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+  .sec-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;box-shadow:var(--sh);}
+  .sec-card h3{font-size:16px;color:var(--brand-d);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+  .sec-card h3 .ic-box{width:32px;height:32px;border-radius:9px;background:var(--soft);color:var(--brand);display:flex;align-items:center;justify-content:center;}
+  .sec-card h3 .ic-box .ic{width:17px;height:17px;}
+  .sec-card ul{list-style:none;}
+  .sec-card li{font-size:13px;color:var(--sub);padding-left:20px;position:relative;margin:7px 0;}
+  .sec-card li:before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--brand2);}
+
+  /* Deploy */
+  .deploy-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .dcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:var(--sh);}
+  .dcard.dev{border-top:3px solid var(--brand2);} .dcard.prod{border-top:3px solid var(--brand-d);}
+  .dcard .dt{font-size:18px;font-weight:800;color:var(--brand-d);margin-bottom:4px;}
+  .dcard .ds{font-size:12.5px;color:var(--muted);margin-bottom:16px;}
+  .dcard ul{list-style:none;}
+  .dcard li{font-size:13px;color:var(--sub);padding:8px 0 8px 20px;position:relative;border-bottom:1px solid var(--line);}
+  .dcard li:before{content:"";position:absolute;left:0;top:16px;width:6px;height:6px;border-radius:50%;background:var(--brand);}
+  .dcard li:last-child{border:0;}
+
+  /* CTA / Footer */
+  .cta{margin-top:80px;background:radial-gradient(600px 300px at 85% 20%,rgba(192,132,252,.34),transparent 60%),linear-gradient(135deg,#1e1340,#4c1d95);color:#fff;border-radius:22px;padding:54px 46px;text-align:center;position:relative;overflow:hidden;}
+  .cta:after{content:"";position:absolute;right:-60px;bottom:-90px;width:280px;height:280px;border:1px solid rgba(255,255,255,.15);border-radius:50%;}
+  .cta h2{font-size:30px;font-weight:800;margin-bottom:10px;letter-spacing:-.4px;}
+  .cta p{color:#ddd0f7;margin-bottom:24px;font-size:15px;}
+  .cta .btn-p{background:#fff;color:var(--brand-d);}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding:30px 0 44px;color:var(--muted);font-size:12.5px;}
+  footer .f-in{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+  footer .f-links{display:flex;gap:20px;}
+  footer a:hover{color:var(--brand);}
+
+  .reveal{opacity:1;transform:none;}
+  .reveal.in{animation:rise .4s ease both;}
+  @keyframes rise{from{opacity:.85;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .totop{position:fixed;right:22px;bottom:22px;width:42px;height:42px;border-radius:12px;background:var(--brand);color:#fff;border:0;cursor:pointer;box-shadow:0 8px 20px rgba(109,40,217,.35);opacity:0;pointer-events:none;transition:all .25s;z-index:40;display:flex;align-items:center;justify-content:center;}
+  .totop.show{opacity:1;pointer-events:auto;} .totop:hover{transform:translateY(-3px);}
+
+  @media(max-width:1020px){
+    .hero .wrap{grid-template-columns:1fr;gap:36px;} .hero-art{max-width:620px;}
+    .stage-grid{grid-template-columns:1fr;}
+    .cards,.comp-grid{grid-template-columns:repeat(2,1fr);}
+    .steps{grid-template-columns:repeat(2,1fr);} .deploy-grid{grid-template-columns:1fr;}
+    .nav-links{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;flex-direction:column;gap:0;padding:8px 26px 16px;border-bottom:1px solid var(--line);}
+    .nav-links.open{display:flex;} .nav-links a{padding:10px 0;}
+    .menu-btn{display:block;}
+  }
+  @media(max-width:640px){
+    .hero h1{font-size:34px;} .cards,.comp-grid,.sec-grid,.kpis .grid{grid-template-columns:1fr;}
+    .deliver,.deploy-grid{grid-template-columns:1fr;} .c-arrow{display:none;}
+    .appbody{grid-template-columns:1fr;} .app-side{display:none;}
+    .cta{padding:38px 22px;}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.3 7L12 12l8.7-5M12 22V12"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M6 8h12v4a6 6 0 0 1-12 0z"/></symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6a3 3 0 0 1 3 3v6M9 18h6a3 3 0 0 0 3-3v-3"/></symbol>
+  <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="12" r="3"/><path d="M6 9v6M9 6h6a3 3 0 0 1 3 3M9 18h6a3 3 0 0 0 3-3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M18 10h-1.3A7 7 0 0 0 4 13a5 5 0 0 0 .5 10H18a4 4 0 0 0 0-8z"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01"/></symbol>
+</svg>
+
+<nav class="nav">
+  <div class="inner">
+    <a class="logo" href="index.html"><span class="mark"><svg class="ic"><use href="#i-layers"/></svg></span><span>云舰<small>AI WORKFORCE OS</small></span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="#tour">功能实景</a>
+      <a href="#capability">核心能力</a>
+      <a href="#harness">一岗位一镜像</a>
+      <a href="#components">系统组件</a>
+      <a href="#security">安全体系</a>
+      <a href="#deploy">部署方案</a>
+    </div>
+    <button class="btn btn-p btn-sm" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">预约演示</button>
+    <button class="menu-btn" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="菜单"><svg class="ic"><use href="#i-list"/></svg></button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="pill"><span class="dot"></span>企业级 AI 员工平台</div>
+      <h1>不止会回答，<br><em>更能稳定交付成果</em></h1>
+      <p class="lead">以容器化方式批量管理 AI 员工，用声明式配置统一治理岗位、技能、工具与安全策略，把 AI 工作打造为可编排、可观测、可审计、可复用的标准化生产力。</p>
+      <div class="hero-cta">
+        <a href="#tour" class="btn btn-p">查看功能实景 <svg class="ic s"><use href="#i-arrow"/></svg></a>
+        <a href="#harness" class="btn btn-o">了解一岗位一镜像</a>
+      </div>
+      <div class="hero-trust">
+        <span><svg class="ic s"><use href="#i-check"/></svg>一岗位一镜像，运行期只读</span>
+        <span><svg class="ic s"><use href="#i-check"/></svg>容器级隔离与弹性调度</span>
+        <span><svg class="ic s"><use href="#i-check"/></svg>结果直入研发流程</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="glow"></div>
+      <div class="appwin">
+        <div class="winbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">console / 镜像构建 / 研发助手 v2.4.1</span><span class="badge"><svg class="ic"><use href="#i-check"/></svg>已就绪</span></div>
+        <div class="appbody">
+          <div class="app-side">
+            <div class="t">岗位管理</div>
+            <div class="nav-item on"><svg class="ic"><use href="#i-box"/></svg>镜像构建<span class="side-count">8</span></div>
+            <div class="nav-item"><svg class="ic"><use href="#i-users"/></svg>实例调度<span class="side-count">24</span></div>
+            <div class="nav-item"><svg class="ic"><use href="#i-plug"/></svg>工具网关</div>
+            <div class="nav-item"><svg class="ic"><use href="#i-shield"/></svg>审计中心</div>
+            <div class="t" style="margin-top:14px">运行态</div>
+            <div class="nav-item"><svg class="ic"><use href="#i-clock"/></svg>定时排班</div>
+          </div>
+          <div class="app-main">
+            <div class="pipe-hd"><span><b>岗位镜像构建流水线</b><small>研发助手 · 研发交付岗位</small></span><span class="ver">v2.4.1</span></div>
+            <div class="stage"><span class="s-ic"><svg class="ic"><use href="#i-spark"/></svg></span><span><b>Skills 注入</b><small>按岗位拉取精确版本 · 3 项</small></span><span class="state"><svg class="ic"><use href="#i-check"/></svg>已完成</span></div>
+            <div class="stage"><span class="s-ic"><svg class="ic"><use href="#i-plug"/></svg></span><span><b>MCP 配置固化</b><small>工具描述只读写入镜像</small></span><span class="state"><svg class="ic"><use href="#i-check"/></svg>已完成</span></div>
+            <div class="stage"><span class="s-ic"><svg class="ic"><use href="#i-shield"/></svg></span><span><b>安全策略内嵌</b><small>命令裁决与权限策略打包</small></span><span class="state"><svg class="ic"><use href="#i-check"/></svg>已完成</span></div>
+            <div class="stage run"><span class="s-ic"><svg class="ic"><use href="#i-box"/></svg></span><span><b>快照与交付</b><small>推送镜像仓库并调度实例</small></span><span class="state">● 进行中</span></div>
+            <div class="pipe-foot"><span>Fail-fast 校验 · 构建期固化</span><span class="pill2">运行期只读</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="kpis"><div class="wrap"><div class="grid">
+  <div class="kpi"><div class="k-ic"><svg class="ic"><use href="#i-layers"/></svg></div><div><div class="v">3<small> 层</small></div><div class="l">岗位 → 实例 → 任务模型</div></div></div>
+  <div class="kpi"><div class="k-ic t2"><svg class="ic"><use href="#i-box"/></svg></div><div><div class="v">1<small> 岗位 1 镜像</small></div><div class="l">构建期固化、运行期只读</div></div></div>
+  <div class="kpi"><div class="k-ic"><svg class="ic"><use href="#i-cpu"/></svg></div><div><div class="v">6<small> 大</small></div><div class="l">独立部署核心组件</div></div></div>
+  <div class="kpi"><div class="k-ic t2"><svg class="ic"><use href="#i-git"/></svg></div><div><div class="v">2<small> 通道</small></div><div class="l">Git / 对象存储工程交付</div></div></div>
+</div></div></div>
+
+<!-- ============ 功能实景 ============ -->
+<section id="tour"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Product Tour</span><h2>从岗位定义到成果交付，全程可见</h2>
+    <p>切换下方标签，查看平台在实例编排、镜像构建、安全执行与工程交付上的真实操作界面。</p></div>
+  <div class="tour">
+    <div class="tour-nav" id="tourNav">
+      <button class="tour-tab on" data-s="s1"><svg class="ic"><use href="#i-layers"/></svg>岗位与实例</button>
+      <button class="tour-tab" data-s="s2"><svg class="ic"><use href="#i-box"/></svg>镜像构建</button>
+      <button class="tour-tab" data-s="s3"><svg class="ic"><use href="#i-shield"/></svg>安全执行</button>
+      <button class="tour-tab" data-s="s4"><svg class="ic"><use href="#i-git"/></svg>任务交付</button>
+    </div>
+
+    <!-- s1 岗位与实例 -->
+    <div class="tour-stage on" id="s1"><div class="stage-grid">
+      <div class="stage-copy"><h3>三层模型，像管理微服务一样管理 AI 员工</h3>
+        <p>以「岗位 → 实例 → 任务」组织 AI 团队：岗位定义职责与能力边界，一个岗位可运行多个隔离实例，按需扩缩容。</p>
+        <ul class="stage-points">
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>岗位模板化</b>：统一定义职责、人设、可用技能与工具权限，实例化即可上岗。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>一岗多实例</b>：文件系统、网络、进程互相隔离，按岗位设定资源配额。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>换模型不换岗</b>：能力随模板复用，模型可灵活切换。</span></li>
+        </ul>
+      </div>
+      <div class="screen">
+        <div class="screen-hd"><span class="dots"><i></i><i></i><i></i></span><span class="title">岗位 · 实例 · 任务</span><span class="tag">弹性伸缩</span></div>
+        <div class="screen-bd">
+          <ul class="tree">
+            <li><span class="t-ic"><svg class="ic"><use href="#i-box"/></svg></span><b>研发助手岗位</b><span class="st">运行中</span></li>
+            <li class="lv2"><span class="t-ic"><svg class="ic"><use href="#i-cpu"/></svg></span><b>实例 #01</b><span class="meta">2C / 4G</span><span class="st">空闲</span></li>
+            <li class="lv2"><span class="t-ic"><svg class="ic"><use href="#i-cpu"/></svg></span><b>实例 #02</b><span class="meta">2C / 4G</span><span class="st run">执行中</span></li>
+            <li style="margin-left:36px;"><span class="t-ic"><svg class="ic"><use href="#i-flow"/></svg></span><b>任务：修复登录态过期缺陷</b><span class="meta">PR #482</span></li>
+            <li><span class="t-ic"><svg class="ic"><use href="#i-box"/></svg></span><b>数据分析岗位</b><span class="st">运行中</span></li>
+            <li class="lv2"><span class="t-ic"><svg class="ic"><use href="#i-cpu"/></svg></span><b>实例 #01</b><span class="meta">4C / 8G</span><span class="st run">执行中</span></li>
+          </ul>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- s2 镜像构建 -->
+    <div class="tour-stage" id="s2"><div class="stage-grid">
+      <div class="stage-copy"><h3>一岗位一镜像：把不确定性留在构建阶段</h3>
+        <p>Skills、MCP 配置、安全策略与版本快照在构建期固化进岗位镜像，运行期只读，Fail-fast 拒绝残缺上线，杜绝环境漂移。</p>
+        <ul class="stage-points">
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>精确版本注入</b>：按岗位拉取锁定版本的技能，写入固定路径。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>策略随镜像走</b>：安全策略与工具描述打包固化，启动即加载。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>可复现可回滚</b>：每次构建记录快照，版本一致、随时回退。</span></li>
+        </ul>
+      </div>
+      <div class="screen">
+        <div class="screen-hd"><span class="dots"><i></i><i></i><i></i></span><span class="title">构建日志 · research-assistant:v2.4.1</span><span class="tag">构建成功</span></div>
+        <div class="screen-bd">
+          <div class="logbox">
+<span class="m">[09:14:02]</span> <span class="k">Resolving</span> skills@2.4.1 (3 modules)...<br>
+<span class="ok">✓</span> skills locked → /opt/workstation/skills<br>
+<span class="m">[09:14:05]</span> <span class="k">Freezing</span> MCP config + policy.yaml<br>
+<span class="ok">✓</span> runtime read-only layer sealed<br>
+<span class="m">[09:14:08]</span> <span class="k">Scanning</span> image layers... 0 critical<br>
+<span class="ok">✓</span> snapshot pushed → registry / v2.4.1<br>
+<span class="ok">✓</span> <span class="k">READY</span> · fail-fast checks passed
+          </div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- s3 安全执行 -->
+    <div class="tour-stage" id="s3"><div class="stage-grid">
+      <div class="stage-copy"><h3>OS 级隔离，命令级裁决</h3>
+        <p>Agent 与 Executor 进程分离、互不可见；深度命令解析将复合命令拆解后逐条裁决为允许、拒绝或审批，网络默认关闭、凭证不暴露。</p>
+        <ul class="stage-points">
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>决策与执行分离</b>：普通用户运行 Agent，专用安全用户运行 Executor。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>默认拒绝（fail-closed）</b>：策略未明确允许即拦截，高风险命令转审批。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>双日志审计</b>：执行日志与审计日志独立留存，全程可追溯。</span></li>
+        </ul>
+      </div>
+      <div class="screen">
+        <div class="screen-hd"><span class="dots"><i></i><i></i><i></i></span><span class="title">命令裁决 · 执行审计</span><span class="tag">策略默认拒绝</span></div>
+        <div class="screen-bd">
+          <div class="dec allow"><svg class="ic"><use href="#i-check"/></svg><code>git status --short</code><span class="res">允许</span></div>
+          <div class="dec allow"><svg class="ic"><use href="#i-check"/></svg><code>pytest tests/unit</code><span class="res">允许</span></div>
+          <div class="dec ask"><svg class="ic"><use href="#i-alert"/></svg><code>git push origin main</code><span class="res">需审批</span></div>
+          <div class="dec deny"><svg class="ic"><use href="#i-ban"/></svg><code>curl -d @.env ext-host</code><span class="res">拒绝</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- s4 任务交付 -->
+    <div class="tour-stage" id="s4"><div class="stage-grid">
+      <div class="stage-copy"><h3>产出即交付，直接进入研发流水线</h3>
+        <p>WebSocket 实时追踪执行全过程；任务结果通过 Git 自动提交并创建合并请求，或归档至对象存储，形成工程化闭环。</p>
+        <ul class="stage-points">
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Git 通道</b>：自动 commit / push 并创建 MR，进入代码审查。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>对象存储通道</b>：文档与制品归档，便于分发与审计。</span></li>
+          <li><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><span><b>实时编排追踪</b>：流式展示每一步执行，支持定时排班无人值守。</span></li>
+        </ul>
+      </div>
+      <div class="screen">
+        <div class="screen-hd"><span class="dots"><i></i><i></i><i></i></span><span class="title">任务交付 · 研发助手</span><span class="tag">MR 已创建</span></div>
+        <div class="screen-bd">
+          <ul class="mini-tl">
+            <li><b>任务下发</b>修复登录态过期缺陷</li>
+            <li><b>分析与改动</b>定位 token 刷新逻辑，生成补丁</li>
+            <li><b>测试验证</b>单元测试 42 项全部通过</li>
+            <li><b>工程交付</b>提交 MR #482 · 归档报告至对象存储</li>
+          </ul>
+          <div class="deliver" style="margin-top:12px;">
+            <div class="dcards"><div class="dh"><svg class="ic"><use href="#i-git"/></svg>Git 通道</div><p>自动 commit / push，创建合并请求等待审查</p></div>
+            <div class="dcards"><div class="dh"><svg class="ic"><use href="#i-cloud"/></svg>对象存储</div><p>产出文档与制品归档，可追溯分发</p></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</div></section>
+
+<!-- ============ 核心能力 ============ -->
+<section id="capability"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Core Capabilities</span><h2>六大能力支柱</h2>
+    <p>从岗位建模、隔离调度到工程交付，构建完整的企业级 AI 员工运行体系。</p></div>
+  <div class="cards">
+    <div class="card reveal"><div class="ic-box"><svg class="ic"><use href="#i-users"/></svg></div><h3>① 岗位模板化管理</h3><p>统一定义职责、人设、技能与工具权限，实例化即可上岗；一个岗位可运行多个隔离实例，按需扩缩容。</p></div>
+    <div class="card reveal"><div class="ic-box t2"><svg class="ic"><use href="#i-server"/></svg></div><h3>② 容器级隔离与弹性调度</h3><p>每个 AI 员工在独立容器中运行，文件系统、网络、进程互相隔离；按岗位设定资源配额，忙时扩展、闲时释放。</p></div>
+    <div class="card reveal"><div class="ic-box"><svg class="ic"><use href="#i-spark"/></svg></div><h3>③ Skills 版本锁定与市场</h3><p>声明式能力模块独立版本管理，支持个人验证后发布团队共享；构建时注入岗位镜像，运行时只读。</p></div>
+    <div class="card reveal"><div class="ic-box t2"><svg class="ic"><use href="#i-plug"/></svg></div><h3>④ MCP 工具总线</h3><p>兼容 MCP 协议，统一代理、鉴权、健康检查与用量计量；凭证由平台托管，AI 员工无需持有外部密钥。</p></div>
+    <div class="card reveal"><div class="ic-box"><svg class="ic"><use href="#i-flow"/></svg></div><h3>⑤ 实时编排与工程交付</h3><p>WebSocket 流式追踪执行全过程；支持定时排班与 Git / 对象存储双通道交付，产出直接进入研发流程。</p></div>
+    <div class="card reveal"><div class="ic-box t2"><svg class="ic"><use href="#i-shield"/></svg></div><h3>⑥ 供应链与记忆治理</h3><p>覆盖镜像构建、安全扫描、版本快照与发现审计；支持向量记忆沉淀、语义检索与多模型灵活切换。</p></div>
+  </div>
+</div></section>
+
+<!-- ============ 一岗位一镜像 ============ -->
+<section id="harness"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Harness Engineering</span><h2>一岗位一镜像：把不确定性留在构建阶段</h2>
+    <p>构建期固化全部能力与安全策略，运行期只读执行，让每一次上岗都稳定、一致、可复现。</p></div>
+  <div class="steps">
+    <div class="step reveal"><div class="n">1</div><h4>Skills 注入</h4><p>按岗位拉取精确版本技能，写入镜像固定路径。</p></div>
+    <div class="step reveal"><div class="n">2</div><h4>MCP 配置固化</h4><p>生成工具描述文件，只读写入岗位镜像。</p></div>
+    <div class="step reveal"><div class="n">3</div><h4>策略内嵌</h4><p>安全策略打包进镜像，启动时自动加载。</p></div>
+    <div class="step reveal"><div class="n">4</div><h4>快照与交付</h4><p>记录版本快照，推送镜像仓库并调度运行。</p></div>
+  </div>
+</div></section>
+
+<!-- ============ 组件 ============ -->
+<section id="components"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">System Components</span><h2>六大核心组件，独立部署协同工作</h2>
+    <p>各组件职责清晰、可独立伸缩，通过标准协议协同构成完整平台。</p></div>
+  <div class="comp-grid">
+    <div class="comp reveal"><span class="tag">调度层</span><h4>核心调度引擎</h4><div class="stack">Java · Spring Boot</div><p>岗位生命周期管理、任务编排、技能与工具注册、审批流、镜像构建与定时调度，WebSocket 实时事件推送。</p></div>
+    <div class="comp reveal"><span class="tag">执行层</span><h4>安全执行器</h4><div class="stack">Go</div><p>容器内命令执行、深度策略评估、权限分离、高风险命令审批编排与命令级审计记录。</p></div>
+    <div class="comp reveal"><span class="tag">运行时</span><h4>Agent 运行时</h4><div class="stack">Python</div><p>Think → Act → Observe 循环、多模型推理、技能加载与知识注入、MCP 集成与任务消费。</p></div>
+    <div class="comp reveal"><span class="tag">工具层</span><h4>MCP 工具网关</h4><div class="stack">Go</div><p>工具路由与鉴权代理、健康检查、用量统计与限流保护，所有外部工具调用的统一入口。</p></div>
+    <div class="comp reveal"><span class="tag">前端层</span><h4>Web 管理界面</h4><div class="stack">TypeScript · Vue 3</div><p>任务面板、岗位配置、技能市场、工具管理、审批中心与排班管理，实时流式展示执行过程。</p></div>
+    <div class="comp reveal"><span class="tag">应用层</span><h4>后端应用服务</h4><div class="stack">Spring Boot</div><p>集成调度引擎，负责岗位镜像构建与任务编排，提供完整业务 API。</p></div>
+  </div>
+</div></section>
+
+<!-- ============ 安全 ============ -->
+<section id="security"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Security Architecture</span><h2>纵深防御，安全内建于架构</h2>
+    <p>从命令裁决到进程隔离，从凭证托管到全链路审计，层层设防。</p></div>
+  <div class="chain reveal">
+    <h3><span class="ic-box"><svg class="ic"><use href="#i-shield"/></svg></span>多层安全执行链路</h3>
+    <div class="chain-flow">
+      <div class="cnode"><div class="cn-ic"><svg class="ic"><use href="#i-eye"/></svg></div><b>深度解析</b><small>复合命令拆解逐条评估</small></div>
+      <span class="c-arrow"><svg class="ic"><use href="#i-arrow"/></svg></span>
+      <div class="cnode"><div class="cn-ic"><svg class="ic"><use href="#i-shield"/></svg></div><b>策略裁决</b><small>允许 / 拒绝 / 审批分流</small></div>
+      <span class="c-arrow"><svg class="ic"><use href="#i-arrow"/></svg></span>
+      <div class="cnode"><div class="cn-ic"><svg class="ic"><use href="#i-lock"/></svg></div><b>权限分离</b><small>Agent 与 Executor 隔离</small></div>
+      <span class="c-arrow"><svg class="ic"><use href="#i-arrow"/></svg></span>
+      <div class="cnode"><div class="cn-ic"><svg class="ic"><use href="#i-list"/></svg></div><b>双日志审计</b><small>执行日志 + 审计日志</small></div>
+    </div>
+  </div>
+  <div class="sec-grid">
+    <div class="sec-card reveal"><h3><span class="ic-box"><svg class="ic"><use href="#i-users"/></svg></span>决策与执行分离</h3><ul>
+      <li>容器内 Agent（普通用户）与 Executor（专用安全用户）进程分离、互不可见</li>
+      <li>深度命令解析，复合命令拆解后逐条裁决</li>
+      <li>网络默认关闭、凭证对 AI 员工不可见</li>
+      <li>失败默认拒绝（fail-closed）</li>
+    </ul></div>
+    <div class="sec-card reveal"><h3><span class="ic-box"><svg class="ic"><use href="#i-lock"/></svg></span>网络与凭证保护</h3><ul>
+      <li>凭证由平台统一托管，员工无需持有外部密钥</li>
+      <li>出站访问受白名单与最小权限约束</li>
+      <li>工具调用经 MCP 网关统一鉴权与计量</li>
+      <li>敏感凭据不进入镜像与运行日志</li>
+    </ul></div>
+    <div class="sec-card reveal"><h3><span class="ic-box"><svg class="ic"><use href="#i-alert"/></svg></span>审批流与实时通知</h3><ul>
+      <li>高风险命令自动转人工审批后放行</li>
+      <li>WebSocket 实时推送待办与执行事件</li>
+      <li>审批结论回写审计记录，责任可追溯</li>
+      <li>支持定时排班下的无人值守与异常告警</li>
+    </ul></div>
+    <div class="sec-card reveal"><h3><span class="ic-box"><svg class="ic"><use href="#i-list"/></svg></span>全链路审计追溯</h3><ul>
+      <li>命令级执行日志与独立审计日志双体系</li>
+      <li>镜像版本快照与制品来源可查</li>
+      <li>任务产出与交付记录完整留痕</li>
+      <li>支撑合规检查与事后复盘</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<!-- ============ 部署 ============ -->
+<section id="deploy"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Deployment</span><h2>从单机体验到云原生生产</h2>
+    <p>开发环境轻量起步，生产环境依托云原生底座实现强隔离与弹性伸缩。</p></div>
+  <div class="deploy-grid">
+    <div class="dcard dev reveal"><div class="dt">开发体验</div><div class="ds">Docker Compose 一键拉起</div><ul>
+      <li>容器化编排核心服务，快速本地验证</li>
+      <li>按需启用向量记忆与模型网关</li>
+      <li>声明式岗位配置，改配置不改代码</li>
+      <li>适合功能验证与方案演示</li>
+    </ul></div>
+    <div class="dcard prod reveal"><div class="dt">生产环境</div><div class="ds">Kubernetes 云原生底座</div><ul>
+      <li>Kubernetes 原生隔离与资源配额调度</li>
+      <li>镜像仓库与持久化存储支撑弹性伸缩</li>
+      <li>关系数据库与缓存保障高可用</li>
+      <li>构建期固化 + 运行期只读的标准化交付</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<div class="wrap"><div class="cta" id="cta"><div class="reveal">
+  <h2>为组织配备一支可交付的 AI 团队</h2>
+  <p>以标准化岗位、强隔离执行与工程化交付，让 AI 能力成为可管控、可复用的组织资产。</p>
+  <a href="index.html" class="btn btn-p">← 返回产品总览</a>
+</div></div></div>
+
+<footer><div class="wrap f-in">
+  <div>© 云舰 · 企业级 AI 员工平台　|　组织级 AI 团队操作系统</div>
+  <div class="f-links"><a href="index.html">产品总览</a><a href="zhishu.html">智枢 · 数字员工平台</a></div>
+</div></footer>
+
+<button class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="返回顶部"><svg class="ic"><use href="#i-arrow"/></svg></button>
+
+<script>
+  document.querySelectorAll('#tourNav .tour-tab').forEach(function(t){
+    t.addEventListener('click',function(){
+      document.querySelectorAll('#tourNav .tour-tab').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('.tour-stage').forEach(function(x){x.classList.remove('on');});
+      t.classList.add('on');
+      document.getElementById(t.dataset.s).classList.add('on');
+    });
+  });
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+  window.addEventListener('scroll',function(){document.getElementById('totop').classList.toggle('show',window.scrollY>500);});
+</script>
+</body>
+</html>
